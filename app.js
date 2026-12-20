@@ -115,7 +115,7 @@ function render(force=false){
  if(changed){
   main.querySelectorAll('video').forEach(v=>v.pause());
   current=r.page;const p=DATA.projects.find(p=>p.key===r.page);
-  main.innerHTML=p?casePage(p):home();decorate();if(!force)main.focus({preventScroll:true});document.title=p?p.title+' · Никита Чебыкин':'Никита Чебыкин · Портфолио';
+  main.innerHTML=p?casePage(p):home();decorate();if(!force)main.focus({preventScroll:true});document.title='chebyk1n';
   skipUntil=performance.now()+120;move(r.anchor,false);last=window.scrollY;delta=0;
   setHeader(!!p && !r.anchor);activateVideo();syncSection();driveStack();
  }else{

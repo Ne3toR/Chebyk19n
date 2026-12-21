@@ -341,3 +341,10 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
   object-position:center;
  }
 }
+
+/* Keep the mockups anchored to the bottom of their media frames without zooming them. */
+.project-card .project-media{padding-block-end:0}
+.project-card[data-card] .project-media img{object-position:center bottom}
+@media(max-width:1000px){
+ .project-card .project-media img{inset-block-end:0;height:calc(100% - 12px)}
+}

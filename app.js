@@ -15,6 +15,16 @@ const heroInView = v => {
  return !document.hidden&&v.isConnected&&r.height>0&&r.bottom>0&&r.top<innerHeight;
 };
 const adaptiveAttempts=new WeakMap();
+const isPhoneReel = v => v.dataset.clip==='showreel-phone' && v.closest('.showreel')?.dataset.format==='phone';
+
+function syncPhoneReel(v){
+ if(!isPhoneReel(v))return;
+ if(heroInView(v)){playAdaptiveHero(v);return;}
+ if(!v.paused){
+  adaptiveAttempts.delete(v);
+  v.pause();
+ }
+}
 function toggleHeroPlay(v,show){
  const button=v.closest('.showreel')?.querySelector('.reel-play');
  if(button)button.hidden=!show;
@@ -23,9 +33,14 @@ function playAdaptiveHero(v,manual=false){
  if(!isAdaptiveHero(v))return;
  if(!manual&&(!heroInView(v)||reduced.matches)){if(reduced.matches)toggleHeroPlay(v,true);return;}
  if(!manual&&adaptiveAttempts.has(v))return;
+ if(!manual&&isPhoneReel(v)&&!v.paused&&!v.error&&v.getAttribute('src')==='assets/showreel-phone.mp4')return;
  const src=v.dataset.clip==='showreel-tablet'?'assets/showreel-tablet-clean.mp4':'assets/'+v.dataset.clip+'.mp4', attempt={src};
  adaptiveAttempts.set(v,attempt);
  v.defaultMuted=true;v.muted=true;v.playsInline=true;v.preload='auto';
+ if(isPhoneReel(v)){
+  v.setAttribute('webkit-playsinline','');
+  v.autoplay=true;
+ }
  if(v.getAttribute('src')!==src){v.src=src;}else if(manual&&v.error){v.load();}
  v.play().then(()=>{
   if(adaptiveAttempts.get(v)===attempt&&isAdaptiveHero(v))toggleHeroPlay(v,false);
@@ -148,8 +163,11 @@ function activateVideo(){
 
  const vs=[...main.querySelectorAll('video[data-clip]')];
  if(reduced.matches)return;
+ // The visible phone cover should not wait for the first observer delivery.
+ if(reel)syncPhoneReel(reel);
  observer=new IntersectionObserver(entries=>{
    for(const {target:v,isIntersecting} of entries){
+     if(isPhoneReel(v)){syncPhoneReel(v);continue;}
      if(isAdaptiveHero(v)){
        if(isIntersecting&&!document.hidden)playAdaptiveHero(v);
        else v.pause();
@@ -232,6 +250,7 @@ window.addEventListener('scroll',queue,{passive:true});
 window.addEventListener('hashchange',()=>render());
 window.addEventListener('resize',queue,{passive:true});
 document.addEventListener('visibilitychange',()=>{main.querySelectorAll('video[data-clip]').forEach(v=>{
+ if(isPhoneReel(v)){syncPhoneReel(v);return;}
  if(isAdaptiveHero(v)){if(document.hidden)v.pause();else playAdaptiveHero(v);return;}
  if(!v.hasAttribute('src'))return;
  if(document.hidden)v.pause();else if(v.getBoundingClientRect().bottom>0&&v.getBoundingClientRect().top<innerHeight)v.play().catch(()=>{});

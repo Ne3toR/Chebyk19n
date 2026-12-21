@@ -296,3 +296,11 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
 @media(min-width:701px) and (min-height:521px){
  .hero .hero-top .identity > .portrait{width:116px;height:136px}
 }
+
+/* The case demo switches to one column at 700px. Center only the video. */
+@media(max-width:700px){
+ .demo-block .demo-layout:not(.wide) > .demo-clip:is([data-film="arvo-demo"],[data-film="rush-demo"],[data-film="ai-demo"]){
+  justify-self:center;
+  margin-inline:auto;
+ }
+}

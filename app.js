@@ -9,6 +9,41 @@ const CV='Nikita_Chebykin_Resume.pdf';
 const HERO_WIDE=true;
 let heroResize;
 const adaptiveReels=true;
+const isAdaptiveHero = v => v && /^(phone|tablet)$/.test(v.closest('.showreel')?.dataset.format||'');
+const heroInView = v => {
+ const r=v.getBoundingClientRect();
+ return !document.hidden&&v.isConnected&&r.height>0&&r.bottom>0&&r.top<innerHeight;
+};
+const adaptiveAttempts=new WeakMap();
+function toggleHeroPlay(v,show){
+ const button=v.closest('.showreel')?.querySelector('.reel-play');
+ if(button)button.hidden=!show;
+}
+function playAdaptiveHero(v,manual=false){
+ if(!isAdaptiveHero(v))return;
+ if(!manual&&(!heroInView(v)||reduced.matches)){if(reduced.matches)toggleHeroPlay(v,true);return;}
+ if(!manual&&adaptiveAttempts.has(v))return;
+ const src='assets/'+v.dataset.clip+'.mp4', attempt={src};
+ adaptiveAttempts.set(v,attempt);
+ v.defaultMuted=true;v.muted=true;v.playsInline=true;v.preload='auto';
+ if(v.getAttribute('src')!==src){v.src=src;}else if(manual&&v.error){v.load();}
+ v.play().then(()=>{
+  if(adaptiveAttempts.get(v)===attempt&&isAdaptiveHero(v))toggleHeroPlay(v,false);
+ }).catch(err=>{
+  if(adaptiveAttempts.get(v)===attempt&&isAdaptiveHero(v)&&heroInView(v)&&err.name!=='AbortError')toggleHeroPlay(v,true);
+ }).finally(()=>{
+  if(adaptiveAttempts.get(v)===attempt)adaptiveAttempts.delete(v);
+ });
+}
+function setupAdaptiveHero(v){
+ const button=v.closest('.showreel')?.querySelector('.reel-play');
+ if(!button)return;
+ button.addEventListener('click',()=>playAdaptiveHero(v,true));
+ v.addEventListener('playing',()=>toggleHeroPlay(v,false));
+ v.addEventListener('canplay',()=>{if(isAdaptiveHero(v)&&v.paused&&!reduced.matches)playAdaptiveHero(v);});
+ v.addEventListener('error',()=>{if(isAdaptiveHero(v)&&heroInView(v))toggleHeroPlay(v,true);});
+}
+
 function pickHeroFilm(){
  const stage=main.querySelector('.hero-stage'), v=stage?.querySelector('video');
  if(!v)return;
@@ -19,10 +54,14 @@ function pickHeroFilm(){
  if(v.dataset.clip===name)return;
  v.dataset.clip=name;
  holder.querySelector('.film-poster').src='assets/'+name+'-still.webp';
- if(!v.hasAttribute('src')){
-  if(adaptive&&!reduced.matches){v.defaultMuted=true;v.muted=true;v.src='assets/'+name+'.mp4';v.play().catch(()=>{});}
+ if(adaptive){
+  adaptiveAttempts.delete(v);
+  if(reduced.matches)toggleHeroPlay(v,true);
+  else if(v.hasAttribute('src')&&heroInView(v))playAdaptiveHero(v);
   return;
  }
+ toggleHeroPlay(v,false);
+ if(!v.hasAttribute('src'))return;
  const t=v.currentTime, wasPlaying=!v.paused;
  v.defaultMuted=true;v.muted=true;
  v.src='assets/'+name+'.mp4';
@@ -50,7 +89,7 @@ function footer(){return '<footer class="footer"><div class="wrap edge-wrap"><di
 const asset=(file)=>'assets/'+file+'.webp';
 function film(name,cls,poster,aria){
  const preview=name==='showreel'&&adaptiveReels&&innerWidth<=1000?name+(innerWidth<=700?'-phone':'-tablet'):name;
- return '<div class="clip '+cls+'" data-film="'+e(name)+'" aria-label="'+e(aria)+'">'+'<img class="film-poster" src="assets/'+e(preview)+'-still.webp" alt=""><video data-clip="'+e(name)+'" muted autoplay loop playsinline preload="metadata" aria-label="'+e(aria)+'"></video><span class="video-unavailable">Видео недоступно в этой сборке</span></div>';
+ return '<div class="clip '+cls+'" data-film="'+e(name)+'" aria-label="'+e(aria)+'">'+'<img class="film-poster" src="assets/'+e(preview)+'-still.webp" alt=""><video data-clip="'+e(name)+'" muted autoplay loop playsinline preload="metadata" aria-label="'+e(aria)+'"></video>'+(name==='showreel'?'<button class="reel-play" type="button" hidden>Воспроизвести видео</button>':'')+'<span class="video-unavailable">Видео недоступно в этой сборке</span></div>';
 }
 function coverStill(p){return '<img class="still" src="'+asset(p.key+'-mockup')+'" alt=""/>';}
 function home(){
@@ -81,14 +120,21 @@ function route(hash=location.hash){
 function activateVideo(){
  observer?.disconnect();
  heroResize?.disconnect();
- pickHeroFilm();
  const stage=main.querySelector('.hero-stage');
+ const reel=stage?.querySelector('video');
+ if(reel)setupAdaptiveHero(reel);
+ pickHeroFilm();
  if(HERO_WIDE&&stage){heroResize=new ResizeObserver(pickHeroFilm);heroResize.observe(stage);}
 
  const vs=[...main.querySelectorAll('video[data-clip]')];
  if(reduced.matches)return;
  observer=new IntersectionObserver(entries=>{
    for(const {target:v,isIntersecting} of entries){
+     if(isAdaptiveHero(v)){
+       if(isIntersecting&&!document.hidden)playAdaptiveHero(v);
+       else v.pause();
+       continue;
+     }
      if(isIntersecting&&!document.hidden) {
        if(!v.getAttribute('src')){
          const name=v.dataset.clip;
@@ -154,7 +200,15 @@ function queue(){if(!awaitingFrame){awaitingFrame=true;requestAnimationFrame(scr
 window.addEventListener('scroll',queue,{passive:true});
 window.addEventListener('hashchange',()=>render());
 window.addEventListener('resize',queue,{passive:true});
-document.addEventListener('visibilitychange',()=>{main.querySelectorAll('video[src]').forEach(v=>{if(document.hidden)v.pause();else if(v.getBoundingClientRect().bottom>0&&v.getBoundingClientRect().top<innerHeight)v.play().catch(()=>{});});});
+document.addEventListener('visibilitychange',()=>{main.querySelectorAll('video[data-clip]').forEach(v=>{
+ if(isAdaptiveHero(v)){if(document.hidden)v.pause();else playAdaptiveHero(v);return;}
+ if(!v.hasAttribute('src'))return;
+ if(document.hidden)v.pause();else if(v.getBoundingClientRect().bottom>0&&v.getBoundingClientRect().top<innerHeight)v.play().catch(()=>{});
+});});
+window.addEventListener('pageshow',()=>{
+ const v=main.querySelector('.showreel video');
+ if(isAdaptiveHero(v))playAdaptiveHero(v);
+});
 document.addEventListener('click',ev=>{
  const a=ev.target.closest('a[href^="#/"]');if(!a||ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey)return;
  if(a.getAttribute('href')===location.hash||(!location.hash&&a.getAttribute('href')==='#/')){ev.preventDefault();render();}

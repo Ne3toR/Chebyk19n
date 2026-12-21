@@ -304,3 +304,11 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
   margin-inline:auto;
  }
 }
+
+/* A gesture fallback for browsers that block muted autoplay on small screens. */
+.hero .showreel > .reel-play:not([hidden]){
+ position:absolute;z-index:4;inset:auto auto 14px 50%;transform:translateX(-50%);
+ min-height:44px;max-width:calc(100% - 20px);padding:0 14px;border:0;border-radius:8px;
+ background:#101010;color:#fff;font:600 14px/1.2 Onest,sans-serif;cursor:pointer;white-space:nowrap;
+}
+.hero .showreel > .reel-play:focus-visible{outline:2px solid #fff;outline-offset:-4px}

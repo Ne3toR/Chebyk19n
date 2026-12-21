@@ -312,3 +312,16 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
  background:#101010;color:#fff;font:600 14px/1.2 Onest,sans-serif;cursor:pointer;white-space:nowrap;
 }
 .hero .showreel > .reel-play:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+
+/* Statum: crop only the source canvas margins, retaining the animated laptop. */
+.demo-block .demo-layout.wide > .demo-clip[data-film="statum-demo"]{
+ aspect-ratio:448/285;
+}
+.demo-block .demo-clip[data-film="statum-demo"] > :is(video,.film-poster){
+ /* Keep x=8–92% and y=3–98% of the 16:9 source. */
+ inset:-3.1579% auto auto -9.5238%;
+ width:119.0476%;
+ height:105.2632%;
+ max-width:none;
+ object-fit:fill;
+}

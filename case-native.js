@@ -23,6 +23,7 @@ const nativeCaseHTML = (() => {
   if(/IBM Plex Mono/i.test(family||''))classes.push('nf-mono');
   if(strong)classes.push('nf-strong');
   if(color&&color[0]>56&&color[0]<170)classes.push('nf-secondary');
+  if(source.trim()==='Бенчмарк + CJM')classes.push('nf-method-label');
   if(align==='CENTER')classes.push('nf-centered');
   const content=h(source.trim()), links=validLink(url)?'<a class="nf-inline-link" href="'+h(url)+'" target="_blank" rel="noopener noreferrer">'+content+'</a>':content;
   if(title)return '<'+(n>=24?'h3':'h4')+' class="'+classes.join(' ')+'">'+links+'</'+(n>=24?'h3':'h4')+'>';
@@ -36,7 +37,7 @@ const nativeCaseHTML = (() => {
  }
  function image(n){
   if(!uiAlts[n[0]])return '';
-  const pic='<img class="nf-ui-image" src="assets/ui-'+n[0].replace(':','-')+'.webp" width="'+n[5]+'" height="'+n[6]+'" alt="'+h(uiAlts[n[0]])+'" loading="lazy" decoding="async">';
+  const pic='<img class="nf-ui-image" src="assets/ui-'+n[0].replace(':','-')+(n[0]==='224:120'?'-rev':'')+'.webp" width="'+n[5]+'" height="'+n[6]+'" alt="'+h(uiAlts[n[0]])+'" loading="lazy" decoding="async">';
   return ["224:42","224:47"].includes(n[0])?'<div class="ai-shot">'+pic+'</div>':pic;
  }
  function table(n){
@@ -59,6 +60,8 @@ const nativeCaseHTML = (() => {
   const group=['nf-group',row?'nf-row':'nf-column'];
   if(row&&xs.some(z=>z[1]==='T'))group.push('nf-key-row');
   if(id==='192:51')group.push('nf-methods');
+  if(id==='218:2')group.push('nf-statum-benchmark');
+  if(id==='265:2')group.push('nf-rush-entry-points');
   if(card)group.push('nf-card');
   if(fig)group.push('nf-figure',row?'nf-figure-split':'nf-figure-stack');
   if(/Заголовок с разделителем|Карточка \/ Заголовок/.test(name))group.push('nf-ruled-heading');

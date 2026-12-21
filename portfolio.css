@@ -138,7 +138,7 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
 .nf-screens.nf-row{align-items:stretch}
 .nf-screens.nf-row>.nf-figure{height:100%;align-content:start}
 .nf-screens img:is([src$="224-42.webp"],[src$="224-47.webp"]){aspect-ratio:448/384;object-fit:contain}
-.nf-screens img:is([src$="224-120.webp"],[src$="224-125.webp"],[src$="224-130.webp"]){aspect-ratio:286/424;object-fit:contain}
+.nf-screens img:is([src$="224-120-rev.webp"],[src$="224-125.webp"],[src$="224-130.webp"]){aspect-ratio:286/424;object-fit:contain}
 .nf-screens .nf-figure-split img{aspect-ratio:584/420;object-fit:contain}
 
 @media(max-width:700px){
@@ -164,7 +164,7 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
 .experience .jobs>.job:first-child{border-top-color:transparent}
 .project-card .project-bottom .tag{font-family:Plex,monospace;font-weight:500;text-transform:none}
 .project-card .project-bottom .btn{font-family:Leporid;font-weight:400;text-transform:none}
-.nf-screens:has(img[src$="224-42.webp"]),.nf-screens:has(img[src$="224-120.webp"]){grid-auto-rows:1fr}
+.nf-screens:has(img[src$="224-42.webp"]),.nf-screens:has(img[src$="224-120-rev.webp"]){grid-auto-rows:1fr}
 .ai-shot{aspect-ratio:448/384;position:relative;overflow:hidden;border-radius:8px;width:100%}
 .nf-screens .ai-shot img.nf-ui-image{position:absolute;max-width:none;aspect-ratio:auto;height:auto;border-radius:0;width:119.416%;left:-17.057%;top:2.604%}
 .nf-screens .ai-shot img[src$="224-47.webp"].nf-ui-image{width:53.685%;left:23.058%;top:2.447%}
@@ -231,3 +231,40 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
  .next-case .nt-next-label{font:500 12px/16px Plex,monospace;text-transform:none;color:#B7B7B7;letter-spacing:0}
  .next-case .nt-next-name{font:400 32px/40px Leporid,sans-serif;letter-spacing:0;color:#fff}
 }
+
+/* Review refinements: tighter editorial rhythm, stable typography across breakpoints. */
+.native-chapter .nf-card :is(h3,h4,p.nf-strong) + p.nf-text:not(.nf-strong){margin-block-start:-2px}
+.nf-text.nf-method-label,.nf-table-key{color:var(--muted)}
+.case-hero .tag{text-transform:none}
+.next-case .nt-next-label{font:500 12px/16px Plex,monospace;text-transform:none;color:#b7b7b7;letter-spacing:0}
+.next-case .nt-next-name{font-family:var(--portfolio-display);font-weight:400;color:#fff}
+@media(min-width:1001px){
+ .hero .identity{column-gap:20px;align-items:start}
+ .hero .identity h1{margin-top:0}
+}
+/* Keep the small-screen reel's layout independent of browser chrome resizing. */
+@media(max-width:1000px){
+ .hero{height:auto;min-height:0}
+ .hero>.wrap{height:auto;min-height:0;grid-template-rows:auto auto auto}
+ .hero .hero-top.hero-grid-aligned,.hero .hero-top{width:calc(100% - 2 * var(--film-gutter));min-width:0;padding-inline:0;margin-inline:auto}
+ .hero-stage{container-type:normal;display:block}
+ .hero .clip[data-film="showreel"]{width:100%;height:auto}
+}
+@media(min-width:701px) and (max-width:1000px){
+ .hero-stage{max-width:min(100% - 2 * var(--film-gutter), 68svh);margin-inline:auto;width:100%}
+}
+.job .period>span:not(.period-separator){display:block}
+.job .period>.period-separator{display:none}
+@media(max-width:700px){
+ .hero .hero-top.hero-grid-aligned,.hero .hero-top{padding-block:24px}
+ #menu .navlinks .native-type{font-size:clamp(20px,5.9vw,24px)}
+ .job .period>span:not(.period-separator),.job .period>.period-separator{display:inline}
+ .job .period{margin-bottom:4px}
+ .project-card[data-card="statum"] .project-media img{width:calc(116% - 12px);max-width:none;inset-inline-start:calc(-8% + 6px)}
+}
+@media(max-width:700px) and (min-height:540px) and (prefers-reduced-motion:no-preference){
+ .stack>.project-card{position:sticky;top:76px;transform-origin:center top;transform:translateY(calc(2px * var(--stack-progress))) scale(calc(1 - .025 * var(--stack-progress)));box-shadow:0 calc(-2px - var(--stack-lift) * 4px) calc(5px + var(--stack-lift) * 10px) rgb(0 0 0 / calc(.06 + var(--stack-lift) * .16))}
+}
+.native-chapter .nf-statum-benchmark{row-gap:16px}
+.native-chapter .nf-rush-entry-points{margin-block-start:12px}
+.project-card .project-media picture{display:contents}

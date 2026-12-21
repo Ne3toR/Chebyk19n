@@ -6,7 +6,7 @@
   --stack-progress:0;--stack-lift:0;
   transform-origin:center top;
   transform:perspective(1150px) translateZ(calc(var(--stack-progress)*-28px)) translateY(calc(var(--stack-progress)*5px)) rotateX(calc(var(--stack-progress)*6.5deg)) scale(calc(1 - var(--stack-progress)*.036));
-  box-shadow:0 calc(-3px - var(--stack-lift)*12px) calc(7px + var(--stack-lift)*21px) rgb(0 0 0 / calc(.1 + var(--stack-lift)*.24)),0 1px 0 #ffffff17 inset;
+  box-shadow:0 calc(-3px - var(--stack-lift)*12px) calc(7px + var(--stack-lift)*21px) rgb(0 0 0 / calc(.1 + var(--stack-lift)*.24));
  }
 }
 .demo-block .demo-layout:not(.wide){grid-template-columns:minmax(0,54fr) minmax(0,46fr);gap:30px}

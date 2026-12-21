@@ -268,3 +268,26 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
 .native-chapter .nf-statum-benchmark{row-gap:16px}
 .native-chapter .nf-rush-entry-points{margin-block-start:12px}
 .project-card .project-media picture{display:contents}
+
+/* Arvo: remove the white padding encoded into the 4K walkthrough and its poster. */
+.demo-block .demo-layout:not(.wide) .demo-clip[data-film="arvo-demo"]{
+ aspect-ratio:438/912;
+ margin-inline:0;
+ align-self:start;
+ justify-self:start;
+}
+.demo-block .demo-clip[data-film="arvo-demo"] > video{
+ /* 540×960 reference frame, visible crop (52, 22) to (490, 934). */
+ inset:-2.4123% auto auto -11.8721%;
+ width:123.2877%;
+ height:105.2632%;
+ max-width:none;
+ object-fit:fill;
+}
+.demo-block .demo-clip[data-film="arvo-demo"] > .film-poster{
+ inset:-1.9608% auto auto -2.2876%;
+ width:104.5752%;
+ height:104.4706%;
+ max-width:none;
+ object-fit:fill;
+}

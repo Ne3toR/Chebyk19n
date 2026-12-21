@@ -328,6 +328,9 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
 
 /* Tablet: let the hero reel fill the same frame as the rest of the cover. */
 @media(min-width:701px) and (max-width:1000px){
+ .hero{height:100vh;height:max(100svh,480px)}
+ .hero>.wrap{height:100%;grid-template-rows:auto auto minmax(0,1fr)}
+ .hero .hero-stage{width:auto;max-width:none;margin-inline:var(--film-gutter)}
  .hero .hero-stage .clip[data-film="showreel"][data-format="tablet"]{
   width:100%;
   height:100%;

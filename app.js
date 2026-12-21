@@ -55,8 +55,10 @@ function pickHeroFilm(){
  const tabletWide=stageRatio>=1.40||(stageRatio>1.28&&(previous==='showreel'||previous==='showreel-wide'));
  const tabletTall=stageRatio<.84||(stageRatio<.90&&previous==='showreel-phone');
  const name=adaptive==='phone'?'showreel-phone':adaptive==='tablet'?(tabletWide?(useWide?'showreel-wide':'showreel'):tabletTall?'showreel-phone':'showreel-tablet'):(useWide?'showreel-wide':'showreel');
- const holder=v.closest('.showreel');holder.dataset.format=adaptive||(useWide?'wide':'standard');
- if(v.dataset.clip===name)return;
+ const holder=v.closest('.showreel'),format=adaptive||(useWide?'wide':'standard');
+ const sameFormat=holder.dataset.format===format;
+ holder.dataset.format=format;
+ if(v.dataset.clip===name&&sameFormat)return;
  v.dataset.clip=name;
  holder.querySelector('.film-poster').src='assets/'+name+'-still.webp';
  if(adaptive){

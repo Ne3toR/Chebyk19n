@@ -291,3 +291,8 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
  max-width:none;
  object-fit:fill;
 }
+
+/* Desktop Figma portrait: keep 116 × 136 on shorter desktop and tablet layouts. */
+@media(min-width:701px) and (min-height:521px){
+ .hero .hero-top .identity > .portrait{width:116px;height:136px}
+}

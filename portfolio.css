@@ -325,3 +325,16 @@ html.has-chrome-pointer body #menu[open] *:not(input){cursor:pointer!important}
  max-width:none;
  object-fit:fill;
 }
+
+/* Tablet: let the hero reel fill the same frame as the rest of the cover. */
+@media(min-width:701px) and (max-width:1000px){
+ .hero .hero-stage .clip[data-film="showreel"][data-format="tablet"]{
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+ }
+ .hero .hero-stage .clip[data-film="showreel"][data-format="tablet"] > :is(video,.film-poster){
+  object-fit:cover;
+  object-position:center;
+ }
+}

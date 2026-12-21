@@ -23,7 +23,7 @@ function playAdaptiveHero(v,manual=false){
  if(!isAdaptiveHero(v))return;
  if(!manual&&(!heroInView(v)||reduced.matches)){if(reduced.matches)toggleHeroPlay(v,true);return;}
  if(!manual&&adaptiveAttempts.has(v))return;
- const src='assets/'+v.dataset.clip+'.mp4', attempt={src};
+ const src=v.dataset.clip==='showreel-tablet'?'assets/showreel-tablet-clean.mp4':'assets/'+v.dataset.clip+'.mp4', attempt={src};
  adaptiveAttempts.set(v,attempt);
  v.defaultMuted=true;v.muted=true;v.playsInline=true;v.preload='auto';
  if(v.getAttribute('src')!==src){v.src=src;}else if(manual&&v.error){v.load();}
@@ -47,9 +47,14 @@ function setupAdaptiveHero(v){
 function pickHeroFilm(){
  const stage=main.querySelector('.hero-stage'), v=stage?.querySelector('video');
  if(!v)return;
- const useWide=HERO_WIDE&&stage.clientHeight>0&&stage.clientWidth/stage.clientHeight>=2.01;
+ const stageRatio=stage.clientHeight>0?stage.clientWidth/stage.clientHeight:1;
+ const useWide=HERO_WIDE&&stageRatio>=2.01;
  const adaptive=!adaptiveReels?'':innerWidth<=700?'phone':innerWidth<=1000?'tablet':'';
- const name=adaptive?'showreel-'+adaptive:useWide?'showreel-wide':'showreel';
+ const previous=v.dataset.clip;
+ // Keep the frame filled without forcing a square source into a horizontal crop.
+ const tabletWide=stageRatio>=1.40||(stageRatio>1.28&&(previous==='showreel'||previous==='showreel-wide'));
+ const tabletTall=stageRatio<.84||(stageRatio<.90&&previous==='showreel-phone');
+ const name=adaptive==='phone'?'showreel-phone':adaptive==='tablet'?(tabletWide?(useWide?'showreel-wide':'showreel'):tabletTall?'showreel-phone':'showreel-tablet'):(useWide?'showreel-wide':'showreel');
  const holder=v.closest('.showreel');holder.dataset.format=adaptive||(useWide?'wide':'standard');
  if(v.dataset.clip===name)return;
  v.dataset.clip=name;

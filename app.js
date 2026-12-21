@@ -94,7 +94,7 @@ function activateVideo(){
          const name=v.dataset.clip;
          v.muted=true;
          v.addEventListener('error',()=>{v.closest('.clip').classList.add('failed');v.style.display='none';},{once:true});
-         v.src='assets/'+name+'.mp4';
+         v.src='assets/'+name+'.mp4'+(name==='arvo-demo'?'?v=arvo-r16-4k':'');
        }
        v.play().catch(()=>{});
      } else v.pause();
